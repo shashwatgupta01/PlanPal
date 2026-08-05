@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archived Events</title>
+    <link rel="stylesheet" href="/public/main.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #000;
+            color: #820059; 
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 1rem;
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #ff6f61;
+        }
+
+        .event-card {
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s;
+        }
+
+        .event-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .event-card h3 {
+            margin: 0;
+            color: #222;
+        }
+
+        .event-card p {
+            margin: 0.5rem 0;
+            color: #555;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .navbar-list {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .navbar-link {
+            text-decoration: none;
+            color: #4b0082; 
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .navbar-link:hover {
+            color: #6a0dad; 
+        }
+
+        .glam-title {
+            font-size: 2rem;
+            margin: 0.5rem 0;
+            color: #222;
+        }
+
+        .logout-btn {
+            background-color: #dc3545;
+            border: none;
+            border-radius: 8px;
+            color: #4b0082; /* Dark purple */
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        .logout-btn:hover {
+            background-color: #c82333;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <header class="baddie-header">
+        <nav class="navbar">
+            <ul class="navbar-list">
+                <li><a href="/archived-events.html" class="navbar-link">Archived Events</a></li>
+                <li><a href="/index.html" class="navbar-link">Upcoming Events</a></li>
+                <li><a href="/all-users.html" class="navbar-link">All Users</a></li>
+            </ul>
+        </nav>
+        <h1 class="glam-title">PlanPal</h1>
+        <button class="glam-btn logout-btn" onclick="logout()">🚪 Log Out</button>
+    </header>
+    <div class="container">
+        <h1>Archived Events</h1>
+        <div id="archived-events-list">
+            <!-- Events will be dynamically loaded here -->
+        </div>
+    </div>
+    <script>
+        function logout() {
+            window.location.href = '/login2.html';
+        }
+
+        window.onload = () => {
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                window.location.href = '/login2.html';
+                return;
+            }
+
+            fetch(`/api/archived-events?user_id=${currentUser}`)
+                .then(response => response.json())
+                .then(events => {
+                    const eventList = document.getElementById('archived-events-list');
+                    eventList.innerHTML = ''; 
+
+                    const uniqueEvents = new Map(); 
+
+                    events.forEach(event => {
+                        if (!uniqueEvents.has(event.event_id)) {
+                            uniqueEvents.set(event.event_id, event);
+
+                            const eventCard = document.createElement('div');
+                            eventCard.className = 'event-card';
+                            eventCard.innerHTML = `
+                                <h3>${event.name}</h3>
+                                <p>📅 ${event.date}</p>
+                                <p>📍 ${event.location}</p>
+                                <button onclick="viewEventDetails(${event.event_id})">View All Invitees and Their Status</button>
+                            `;
+                            eventList.appendChild(eventCard);
+                        }
+                    });
+                })
+                .catch(err => {
+                    console.error('Error fetching archived events:', err);
+                });
+        };
+
+        async function viewEventDetails(eventId) {
+            try {
+                const response = await fetch(`/api/event-details?event_id=${eventId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch event details');
+                }
+
+                const eventDetails = await response.json();
+                let alertMessage = 'Invitees and Their Status:\n';
+
+                eventDetails.forEach(detail => {
+                    alertMessage += `Name: ${detail.user_name}, Status: ${detail.status}\n`;
+                });
+
+                alert(alertMessage);
+            } catch (error) {
+                console.error('Error fetching event details:', error);
+                alert('An error occurred while fetching event details.');
+            }
+        }
+    </script>
+</body>
+</html>

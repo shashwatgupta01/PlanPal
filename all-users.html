@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Users</title>
+    <link rel="stylesheet" href="/public/main.css">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #000;
+            color: #820059; 
+            margin: 0;
+            padding: 0;
+        }
+
+        .baddie-header {
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .navbar-list {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .navbar-link {
+            text-decoration: none;
+            color: #820059;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .navbar-link:hover {
+            color: #820059;
+        }
+
+        .glam-title {
+            font-size: 2rem;
+            margin: 0.5rem 0;
+            color: #222;
+        }
+
+        .logout-btn {
+            background-color: #dc3545;
+            border: none;
+            border-radius: 8px;
+            color: #820059; 
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        .logout-btn:hover {
+            background-color: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .user-card {
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s;
+        }
+
+        .user-card:hover {
+            transform: translateY(-2px);
+        }
+
+        h2 {
+            border-bottom: 2px solid #f03929;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+            color: #f64332;
+        }
+
+        p {
+            margin: 0.5rem 0;
+        }
+    </style>
+</head>
+<body class="baddie-body">
+    <header class="baddie-header">
+        <nav class="navbar">
+            <ul class="navbar-list">
+                <li><a href="/archived-events.html" class="navbar-link">Archived Events</a></li>
+                <li><a href="/index.html" class="navbar-link">Upcoming Events</a></li>
+                <li><a href="/all-users.html" class="navbar-link">All Users</a></li>
+            </ul>
+        </nav>
+        <h1 class="glam-title">Registered Users</h1>
+        <button class="glam-btn logout-btn" onclick="logout()">🚪 Log Out</button>
+    </header>
+    <main class="baddie-main">
+        <section id="users" class="card glam-section">
+            <h2>All Users</h2>
+            <ul id="user-list" class="user-list">
+            </ul>
+        </section>
+    </main>
+    <script>
+        window.onload = () => {
+            fetch('/api/all-users')
+                .then(response => response.json())
+                .then(users => {
+                    users.sort((a, b) => a.user_id - b.user_id);
+                    const userList = document.getElementById('user-list');
+                    userList.innerHTML = ''; 
+                    users.forEach(user => {
+                        const li = document.createElement('li');
+                        li.className = "user-card";
+                        li.innerHTML = `
+                            <h3>${user.name}</h3>
+                            <p>ID: ${user.user_id}</p>
+                        `;
+                        userList.appendChild(li);
+                    });
+                })
+                .catch(err => {
+                    console.error('Error fetching users:', err);
+                });
+        };
+
+        function logout() {
+            window.location.href = '/login2.html';
+        }
+    </script>
+</body>
+</html>

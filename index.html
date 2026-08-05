@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlanPal</title>
+    <link rel="stylesheet" href="/public/main.css">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #000;
+            color: #820059; 
+            margin: 0;
+            padding: 0;
+        }
+
+        .baddie-header {
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .navbar-list {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .navbar-link {
+            text-decoration: none;
+            color: #820059; 
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .navbar-link:hover {
+            color: #820059; 
+        }
+
+        .glam-title {
+            font-size: 2rem;
+            margin: 0.5rem 0;
+            color: #222;
+        }
+
+        .logout-btn {
+            background-color: #dc3545;
+            border: none;
+            border-radius: 8px;
+            color: #820059; 
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        .logout-btn:hover {
+            background-color: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .event-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .event-card {
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s;
+        }
+
+        .event-card:hover {
+            transform: translateY(-2px);
+        }
+
+        h2 {
+            border-bottom: 2px solid #f03929;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+            color: #f64332;
+        }
+
+        p {
+            margin: 0.5rem 0;
+        }
+
+        .create-event-container {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .create-event-container label {
+            display: block;
+            margin: 0.5rem 0 0.2rem;
+            color: #222;
+        }
+
+        .create-event-container input {
+            width: 100%;
+            padding: 0.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #ffffff;
+            color: #222;
+        }
+
+        .create-event-container button {
+            background-color: #dc3545;
+            color: white;
+            padding: 0.7rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .create-event-container button:hover {
+            background-color: #c82333;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .modal-content button {
+            margin-top: 1rem;
+            background-color: #dc3545;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .modal-content button:hover {
+            background-color: #c82333;
+        }
+
+        .rsvp-buttons {
+            margin-top: 1rem;
+        }
+
+        .rsvp-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            transition: background-color 0.3s;
+        }
+
+        .rsvp-btn:hover {
+            background-color: #c82333;
+        }
+
+        .rsvp-btn[data-status="yes"] {
+            background-color: green;
+            color: white;
+        }
+
+        .rsvp-btn[data-status="maybe"] {
+            background-color: yellow;
+            color: black;
+        }
+    </style>
+</head>
+<body class="baddie-body">
+    <header class="baddie-header">
+        <nav class="navbar">
+            <ul class="navbar-list">
+                <li><a href="/archived-events.html" class="navbar-link">Archived Events</a></li>
+                <li><a href="/index.html" class="navbar-link">Upcoming Events</a></li>
+                <li><a href="/all-users.html" class="navbar-link">All Users</a></li>
+            </ul>
+        </nav>
+        <h1 class="glam-title">PlanPal</h1>
+        <button class="glam-btn logout-btn" onclick="logout()">🚪 Log Out</button>
+    </header>
+    <main class="baddie-main">
+        <section id="events" class="card glam-section">
+            <h2>Upcoming Events</h2>
+            <ul id="event-list" class="event-list">
+            </ul>
+        </section>
+        <div class="create-event-container">
+            <h2>Create New Event</h2>
+            <form id="create-event-form">
+                <label for="event-name">Event Name:</label>
+                <input type="text" id="event-name" name="event-name" required>
+
+                <label for="event-date">Date:</label>
+                <input type="date" id="event-date" name="event-date" required>
+
+                <label for="event-location">Location:</label>
+                <input type="text" id="event-location" name="event-location" required>
+
+                <label for="event-invites">Invite Usernames (comma-separated):</label>
+                <input type="text" id="event-invites" name="event-invites" placeholder="e.g., user_a, user_b, user_c">
+
+                <button type="submit">Create Event</button>
+            </form>
+        </div>
+    </main>
+    <script src="/public/login.js"></script>
+    <script>
+        window.onload = () => {
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                window.location.href = '/login2.html';
+                return;
+            }
+
+            fetch(`/api/upcoming-events?user_id=${currentUser}`)
+                .then(response => response.json())
+                .then(events => {
+                    const eventList = document.getElementById('event-list');
+                    eventList.innerHTML = ''; 
+
+                    const uniqueEvents = new Map(); 
+
+                    events.forEach(event => {
+                        if (!uniqueEvents.has(event.event_id)) {
+                            uniqueEvents.set(event.event_id, event);
+
+                            const li = document.createElement('li');
+                            li.className = "event-card";
+                            li.innerHTML = `
+                                <h3>${event.name}</h3>
+                                <p>📅 ${event.date}</p>
+                                <p>📍 ${event.location}</p>
+                                <p>👤 Host: ${event.host}</p>
+                                <div class="rsvp-buttons">
+                                    <button class="rsvp-btn" data-event-id="${event.event_id}" data-status="yes">Yes</button>
+                                    <button class="rsvp-btn" data-event-id="${event.event_id}" data-status="no">No</button>
+                                    <button class="rsvp-btn" data-event-id="${event.event_id}" data-status="maybe">Maybe</button>
+                                </div>
+                                <button onclick="viewEventDetails(${event.event_id})">View All People and Their Status</button>
+                            `;
+                            eventList.appendChild(li);
+                        }
+                    });
+
+                    const rsvpButtons = document.querySelectorAll('.rsvp-btn');
+                    rsvpButtons.forEach(button => {
+                        button.addEventListener('click', (e) => {
+                            const status = button.getAttribute('data-status');
+                            const eventId = button.getAttribute('data-event-id');
+                            const currentUser = localStorage.getItem('currentUser');
+
+                            if (!currentUser) {
+                                alert('Please log in to update your RSVP.');
+                                return;
+                            }
+
+                            fetch('/api/update-rsvp', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({
+                                    username: currentUser,
+                                    event_id: eventId,
+                                    status: status
+                                })
+                            })
+                            .then(response => {
+                                if (!response.ok) {
+                                    throw new Error('Failed to update RSVP');
+                                }
+                                return response.json();
+                            })
+                            .then(data => {
+                                alert('RSVP updated successfully!');
+                            })
+                            .catch(err => {
+                                console.error('Error updating RSVP:', err);
+                                alert('Error updating RSVP. Please try again.');
+                            });
+                        });
+                    });
+                })
+                .catch(err => {
+                    console.error('Error fetching events:', err);
+                });
+
+            // Fetch RSVP options for the logged-in user
+            fetch(`/api/rsvp-options?username=${currentUser}`)
+                .then(response => response.json())
+                .then(rsvpOptions => {
+                    const rsvpList = document.getElementById('rsvp-list');
+                    rsvpList.innerHTML = '';
+
+                    rsvpOptions.forEach(option => {
+                        const li = document.createElement('li');
+                        li.className = "event-card";
+                        li.innerHTML = `
+                            <h3>${option.name}</h3>
+                            <p>Date: ${option.date}</p>
+                            <p>Location: ${option.location}</p>
+                            <p>Host: ${option.host}</p>
+                            <p>Status: ${option.status}</p>
+                            <h4>Invited Guests:</h4>
+                            <ul>
+                                ${option.invited.map(invite => `
+                                    <li>${invite.name} - ${invite.status}</li>
+                                `).join('')}
+                            </ul>
+                            <select id="status-${option.event_id}" data-event-id="${option.event_id}">
+                                <option value="yes">Yes</option>
+                                <option value="no">No</option>
+                                <option value="maybe">Maybe</option>
+                                <option value="unanswered">Unanswered</option>
+                            </select>
+                            <button onclick="updateRSVP(${option.event_id})">Update RSVP</button>
+                        `;
+                        rsvpList.appendChild(li);
+                    });
+                })
+                .catch(err => console.error('Error fetching RSVP options:', err));
+        };
+
+        function logout() {
+            window.location.href = '/login2.html';
+        }
+
+        document.getElementById('create-event-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                alert('Please log in to create an event.');
+                return;
+            }
+
+            console.log('Sending x-username header:', currentUser); 
+
+            const eventName = document.getElementById('event-name').value;
+            const eventDate = document.getElementById('event-date').value;
+            const eventLocation = document.getElementById('event-location').value;
+            const eventInvites = document.getElementById('event-invites').value.split(',').map(id => id.trim());
+
+            const eventData = {
+                name: eventName,
+                date: eventDate,
+                location: eventLocation,
+                invites: eventInvites
+            };
+
+            fetch('/api/create-event', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-username': currentUser 
+                },
+                body: JSON.stringify(eventData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Failed to create event');
+                }
+                return response.json();
+            })
+            .then(data => {
+                alert('Event created successfully!');
+                location.reload();
+            })
+            .catch(err => {
+                console.error('Error creating event:', err);
+                alert('Error creating event. Please try again.');
+            });
+        });
+
+        // Function to update RSVP status
+        function updateRSVP(eventId, status) {
+            fetch('/api/update-rsvp', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username: currentUser, event_id: eventId, status })
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to update RSVP');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    alert('RSVP updated successfully!');
+                })
+                .catch(err => {
+                    console.error('Error updating RSVP:', err);
+                    alert('Error updating RSVP. Please try again.');
+                });
+        }
+
+        fetch(`/api/upcoming-events?username=${currentUser}`)
+            .then(response => response.json())
+            .then(events => {
+                const eventList = document.getElementById('event-list');
+                eventList.innerHTML = '';
+
+                events.forEach(event => {
+                    const li = document.createElement('li');
+                    li.className = "event-card";
+                    li.innerHTML = `
+                        <h3>${event.name}</h3>
+                        <p>Date: ${event.date}</p>
+                        <p>Location: ${event.location}</p>
+                        <p>Host: ${event.host}</p>
+                        <button onclick="viewEventDetails(${event.event_id})">View All People and Their Status</button>
+                    `;
+                    eventList.appendChild(li);
+                });
+            })
+            .catch(err => console.error('Error fetching events:', err));
+
+        async function viewEventDetails(eventId) {
+            try {
+                const response = await fetch(`/api/event-details?event_id=${eventId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch event details');
+                }
+
+                const eventDetails = await response.json();
+                let alertMessage = 'Event Details:\n';
+
+                eventDetails.forEach(detail => {
+                    alertMessage += `Name: ${detail.user_name}, Status: ${detail.status}\n`;
+                });
+
+                alert(alertMessage);
+            } catch (error) {
+                console.error('Error fetching event details:', error);
+                alert('An error occurred while fetching event details.');
+            }
+        }
+
+        document.addEventListener('click', function (e) {
+            if (e.target && e.target.classList.contains('rsvp-btn')) {
+                const status = e.target.getAttribute('data-status');
+                const eventId = e.target.getAttribute('data-event-id');
+                const currentUser = localStorage.getItem('currentUser');
+
+                updateRSVP(eventId, status, currentUser);
+            }
+        });
+
+    </script>
+</body>
+</html>
